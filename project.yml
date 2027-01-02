@@ -1,0 +1,152 @@
+name: FoldTrip
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.foldtrip
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  FoldTrip:
+    type: application
+    platform: iOS
+    sources: [FoldTrip, Shared]
+    dependencies:
+      - target: FoldTripWidget
+        embed: true
+    entitlements:
+      path: FoldTrip/FoldTrip.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.foldtrip]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: FoldTrip AppStore
+    info:
+      path: FoldTrip/Info.plist
+      properties:
+        CFBundleDisplayName: 手作旅册
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.hgsldswk.foldtrip.daily]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.foldtrip.routing
+            CFBundleURLSchemes: [foldtrip]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: 将你选择保存的旅册长图写入相册。
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: FoldTrip
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.foldtrip.book, com.hgsldswk.foldtrip.backup]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.hgsldswk.foldtrip.book
+            UTTypeConformsTo: [public.json]
+            UTTypeDescription: FoldTrip
+            UTTypeTagSpecification:
+              public.filename-extension: [foldtrip]
+          - UTTypeIdentifier: com.hgsldswk.foldtrip.backup
+            UTTypeConformsTo: [public.json]
+            UTTypeDescription: FoldTrip Backup
+            UTTypeTagSpecification:
+              public.filename-extension: [foldbackup]
+  FoldTripWidget:
+    type: app-extension
+    platform: iOS
+    sources: [FoldTripWidget, Shared, FoldTrip/Localizable.xcstrings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: FoldTrip Widget AppStore
+    entitlements:
+      path: FoldTripWidget/FoldTripWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.foldtrip]
+    info:
+      path: FoldTripWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 手作旅册
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  FoldTripTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [FoldTripTests]
+    dependencies:
+      - target: FoldTrip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FoldTrip.app/FoldTrip"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  FoldTripUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - FoldTripUITests
+      - Shared
+      - FoldTrip/Demo.swift
+      - FoldTrip/PackTemplates.swift
+      - FoldTrip/SplitSettlement.swift
+      - FoldTrip/Localizable.xcstrings
+      - FoldTrip/Assets.xcassets
+      - FoldTrip/Artwork.swift
+      - FoldTrip/PhotoThumbnail.swift
+      - FoldTrip/BookLayout.swift
+      - FoldTrip/BookPaper.swift
+      - FoldTrip/BookPage.swift
+      - FoldTrip/BookExport.swift
+    dependencies:
+      - target: FoldTrip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: FoldTrip
+schemes:
+  FoldTrip:
+    build:
+      targets:
+        FoldTrip: all
+        FoldTripTests: [test]
+    test:
+      config: Debug
+      environmentVariables:
+        FOLDTRIP_UNIT_HOST: "1"
+      targets: [FoldTripTests]
+  FoldTripUI:
+    build:
+      targets:
+        FoldTrip: all
+        FoldTripUITests: [test]
+    test:
+      config: Debug
+      targets: [FoldTripUITests]
